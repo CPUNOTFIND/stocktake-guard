@@ -1,23 +1,39 @@
 # Stocktake Guard
 
-[**Try the live demo →**](https://cpunotfind.github.io/stocktake-guard/) · [Download offline release](https://github.com/CPUNOTFIND/stocktake-guard/releases/tag/v0.1.0)
+[**Try the hosted fictional sample demo →**](https://cpunotfind.github.io/stocktake-guard/) · [Download offline release](https://github.com/CPUNOTFIND/stocktake-guard/releases/latest)
 
-Try the fictional warehouse: jump to results, select item 001 at North, and inspect the 10 → 8 → 7 ledger conflict. Use the offline download for real files.
+Try the fictional warehouse: jump to results, select item 001 at North, and inspect the 10 → 8 → 7 ledger conflict. Use the offline download for your own private local files.
 
 **Your physical count and your current inventory balance are not always the same observation.**
 
 Stocktake Guard is a small offline inventory review workbench. Give it three CSVs: the ledger you exported before the count, the actual physical count, and a fresh ledger after counting. It finds changed ledger quantities, exact identity conflicts, missing counts, explicit zero counts and discrepancies **before you review any stock adjustment**.
 
-![Actual offline Stocktake Guard dashboard, showing the synthetic warehouse reconciliation](docs/demo.png)
+![Actual offline Stocktake Guard dashboard, showing the synthetic warehouse reconciliation](docs/v02-demo.png)
 
 No account, e-commerce API, SQL database, runtime package, uploads, or stock writes. It never produces an inventory-adjustment/import file. This is an independent read-only reviewer, not a warehouse management system or a substitute for an authorized, controlled stocktake.
+
+## New in 0.2: explain ledger changes with timed movement evidence
+
+The original three-way review remains intact. An optional fourth input lets you replay a scoped, normalized signed movement log against real observation times, inspect which supplied changes occurred before/after the physical count, and see **unexplained residual** instead of interpreting a stale count as a correction.
+
+![Actual v0.2 movement evidence lab in Chromium](docs/movement-demo.png)
+
+Use **Load movement lab sample** to see a fictional before 10 → counted 8 → current 7 case where a −2 move before counting and a −1 move after counting reproduce the ledger. The original review still says *Ledger changed*. In the same example, other keys deliberately have a duplicate event, an incomplete transfer, a late-recorded movement, a count-time tie and a nonzero residual.
+
+The optional movement CSV uses exact selected item/location columns plus `event_id,effective_at,recorded_at,kind,delta,transfer_id` (pair ID only required for transfers). Supply baseline/current snapshot timestamps with known UTC offset; add optional `count_at` to each physical count row or use **Timed count template**. Events must be signed **on-hand** changes, not reserved/available changes, order records, or absolute set balances. No native transaction CSV adapter is implied.
+
+When eligible deltas reproduce the ledger, the tool can reconstruct the expected quantity at the count point only if timing and identity evidence are usable. Otherwise it shows the logged net and residual or explicitly holds the replay. Duplicate IDs, non-atomic/incomplete transfers, unkeyed rows, cross-boundary or late-recorded entries are never silently repaired. Equal sums do not prove log completeness or safe adjustment.
+
+[Full movement evidence contract](docs/MOVEMENT_EVIDENCE.md) · [Fictional sample files and actual JSON](examples/movement/README.md) · [Actual detail view](docs/movement-detail.png) · [Mobile quick-jump view](docs/movement-mobile.png)
+
+`M.replay` is a separate deterministic module for developer tests. Its only export artifact is exact review JSON; no store-compatible import format or write operation.
 
 ## Quick start
 
 1. Download and extract the source, then open **index.html**. A fictional warehouse example loads automatically.
 2. Choose Generic SKU + location or Shopify All states format. Load the baseline (before), your count, and a fresh current snapshot (after). You may paste CSV instead of choosing files. Replacing or editing one fictional sample input automatically clears the other untouched sample files to prevent mixing demo and real observations.
 3. Click **Run triple check**. Filter the evidence register by status/location, select an item to see original line numbers, and inspect the ledger drift and physical variance separately.
-4. Export the exact JSON report for traceability or a human-readable **review-only CSV**. Investigate discrepancies in your usual stocktake workflow; the tool cannot authorize a change.
+4. Optionally use Movement evidence to review signed, timestamped movement rows; this never replaces the original finding. Export the exact JSON report for traceability or a human-readable **review-only CSV**. Investigate discrepancies in your usual stocktake workflow; the tool cannot authorize a change.
 
 No installation is needed for normal usage. If a browser restricts local-file scripts, run a local static server from the extracted folder:
 
@@ -31,7 +47,7 @@ Then open `http://127.0.0.1:8000/`. The application does not upload the selected
 
 Suppose your before ledger has **10** units, the physical count was **8**, and your new ledger has **7**. The baseline variance is **−2** but ledger drift is **−3**. A two-way comparison of 7 against 8 could make the old count look like a +1 correction. Stocktake Guard instead marks the row **Ledger changed**, because stock movements or other updates intervened. It does not infer their timing, legitimacy, or a corrected stock quantity.
 
-![Actual selected conflict evidence, with the three source rows and separate numerical differences](docs/conflict.png)
+![Actual selected conflict evidence, with the three source rows and separate numerical differences](docs/v02-conflict.png)
 
 ## Input profiles
 
@@ -106,7 +122,7 @@ Read [data and safety model](docs/CONTRACT.md) and [SECURITY](SECURITY.md). [Pub
 
 ## Demo files and tests
 
-The small `examples/` dataset contains synthetic [before](examples/baseline.csv), [count](examples/count.csv), [after](examples/current.csv) files and the actual [JSON report](examples/review.json). [Count template example](examples/count-template.csv). [Dark/mobile screenshot](docs/mobile-dark.png).
+The original v0.1 `examples/` dataset contains synthetic [before](examples/baseline.csv), [count](examples/count.csv), [after](examples/current.csv) files and the actual [JSON report](examples/review.json). [Count template example](examples/count-template.csv). [Dark/mobile screenshot](docs/v02-mobile-dark.png).
 
 The static app has no runtime dependencies. Development uses Node 20+ and an exact Playwright dev dependency:
 
@@ -120,4 +136,4 @@ For an already installed browser binary, set `STOCKTAKE_CHROMIUM` to its absolut
 
 Verified on actual Linux Chrome for Testing 151.0.7922.34, including file inputs, downloaded JSON/CSV, stale template handling, malformed UTF-8, synthetic hostile markup and mobile layout. Firefox, Safari, physical mobile, live Shopify exports/imports and real merchant workflows have not been tested. Evidence is software-fixture testing, not a measured accuracy claim on real operations.
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). [Changelog](CHANGELOG.md).

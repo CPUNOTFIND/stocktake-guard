@@ -9,3 +9,10 @@ The exact JSON report and count template may reveal product/warehouse names and 
 Quantity and identity validation is intentionally strict. Missing, blank, invalid, duplicate, ambiguous, stale and Not stocked are not treated as zero. A three-way match verifies only numerical equality of supplied snapshots, not the physical count itself, movement history, permissions, timestamps, identity policy or source-system correctness. Review variance in the relevant platform's authorized adjustment workflow. Never assume that a count can be rebased over ledger movements without additional evidence.
 
 Report defects using small synthetic CSVs. Do not send private inventory, customer, employee or payment details.
+
+
+## Optional v0.2 evidence input
+
+Movement replay consumes only explicitly supplied, scoped signed on-hand records and timestamps. It does not read or transmit an order/customer ledger, call any merchant endpoint, or generate an adjustment/import file. An opaque event ID and transfer ID are not authenticity signatures. Duplicate events, unkeyed inputs, incomplete atomic pairs, ambiguous timing and unexplained residual remain review findings. Missing offsetting records may cancel, so arithmetic agreement is not proof of complete evidence. See [movement contract](docs/MOVEMENT_EVIDENCE.md).
+
+Movement-only real upload clears untouched fictional snapshots rather than mixing demo with actual data; changed observations, invalid UTF-8 replacement or changed timestamp invalidates replay results and download availability. The movement JSON contains scoped identifiers, timestamps and quantities; review before sharing. No spreadsheet-formula execution or movement CSV export is supplied.

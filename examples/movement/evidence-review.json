@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "kind": "movement-evidence-review",
+  "profile": "generic",
+  "scope": "Observed signed on-hand delta replay only. No stock adjustment, completeness proof, or store import.",
+  "baselineAt": "2026-01-15T10:00:00Z",
+  "currentAt": "2026-01-15T10:10:00Z",
+  "identityCoverage": true,
+  "unkeyedMovementRows": [],
+  "unkeyedSnapshotRows": 0,
+  "eventSourceRows": 10,
+  "stats": {
+    "blocked": 3,
+    "unexplained": 1,
+    "aligned-untimed": 1,
+    "no-events": 1,
+    "aligned": 3
+  },
+  "rows": [
+    {
+      "parts": [
+        "003",
+        "East"
+      ],
+      "item": "003",
+      "location": "East",
+      "baseState": "conflict",
+      "state": "blocked",
+      "baseline": 6,
+      "physicalCount": 6,
+      "current": 4,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": null,
+      "replayed": null,
+      "residual": null,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 0,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "movement-uncertain",
+          "message": "1 movement row(s) have unresolved evidence issues."
+        }
+      ],
+      "events": [
+        {
+          "line": 5,
+          "eventId": "T01",
+          "kind": "transfer",
+          "delta": -2,
+          "deltaRaw": "-2",
+          "effectiveAt": "2026-01-15T10:02:00Z",
+          "recordedAt": "2026-01-15T10:02:00Z",
+          "transferId": "PAIR-MISSING",
+          "scope": "held",
+          "issues": [
+            {
+              "code": "transfer-pair",
+              "message": "Transfer must contain exactly two distinct-location legs for the same exact item, opposite equal deltas, equal effective instant, and compatible snapshot scope. Missing, malformed, non-atomic, or ambiguous pairs are held."
+            },
+            {
+              "code": "transfer-counterpart",
+              "message": "A transfer counterpart is unverified, lacks a matching snapshot identity, or requires review."
+            }
+          ]
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          5
+        ],
+        "count": [
+          5
+        ],
+        "current": [
+          5
+        ]
+      }
+    },
+    {
+      "parts": [
+        "004",
+        "East"
+      ],
+      "item": "004",
+      "location": "East",
+      "baseState": "matched",
+      "state": "blocked",
+      "baseline": 4,
+      "physicalCount": 4,
+      "current": 4,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": null,
+      "replayed": null,
+      "residual": null,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 0,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "movement-uncertain",
+          "message": "2 movement row(s) have unresolved evidence issues."
+        }
+      ],
+      "events": [
+        {
+          "line": 6,
+          "eventId": "DUP",
+          "kind": "adjustment",
+          "delta": 1,
+          "deltaRaw": "1",
+          "effectiveAt": "2026-01-15T10:01:00Z",
+          "recordedAt": "2026-01-15T10:01:00Z",
+          "transferId": "",
+          "scope": "held",
+          "issues": [
+            {
+              "code": "duplicate-event",
+              "message": "Event ID is repeated or case/Unicode-lookalike. No duplicate is silently summed or deduplicated."
+            }
+          ]
+        },
+        {
+          "line": 7,
+          "eventId": "DUP",
+          "kind": "adjustment",
+          "delta": -1,
+          "deltaRaw": "-1",
+          "effectiveAt": "2026-01-15T10:02:00Z",
+          "recordedAt": "2026-01-15T10:02:00Z",
+          "transferId": "",
+          "scope": "held",
+          "issues": [
+            {
+              "code": "duplicate-event",
+              "message": "Event ID is repeated or case/Unicode-lookalike. No duplicate is silently summed or deduplicated."
+            }
+          ]
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          6
+        ],
+        "count": [
+          6
+        ],
+        "current": [
+          6
+        ]
+      }
+    },
+    {
+      "parts": [
+        "008",
+        "East"
+      ],
+      "item": "008",
+      "location": "East",
+      "baseState": "conflict",
+      "state": "blocked",
+      "baseline": 10,
+      "physicalCount": 9,
+      "current": 9,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": null,
+      "replayed": null,
+      "residual": null,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 0,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "movement-uncertain",
+          "message": "1 movement row(s) have unresolved evidence issues."
+        }
+      ],
+      "events": [
+        {
+          "line": 11,
+          "eventId": "LATE",
+          "kind": "shipment",
+          "delta": -1,
+          "deltaRaw": "-1",
+          "effectiveAt": "2026-01-15T09:59:00Z",
+          "recordedAt": "2026-01-15T10:02:00Z",
+          "transferId": "",
+          "scope": "held",
+          "issues": [
+            {
+              "code": "backdated-baseline",
+              "message": "Effective before baseline but recorded later. Baseline inclusion cannot be inferred."
+            }
+          ]
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          10
+        ],
+        "count": [
+          10
+        ],
+        "current": [
+          10
+        ]
+      }
+    },
+    {
+      "parts": [
+        "002",
+        "North"
+      ],
+      "item": "002",
+      "location": "North",
+      "baseState": "conflict",
+      "state": "unexplained",
+      "baseline": 5,
+      "physicalCount": 4,
+      "current": 2,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": -1,
+      "replayed": 4,
+      "residual": -2,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 1,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "residual",
+          "message": "Supplied in-window movement deltas do not reproduce the current ledger. Count-time arithmetic is withheld."
+        }
+      ],
+      "events": [
+        {
+          "line": 4,
+          "eventId": "S03",
+          "kind": "shipment",
+          "delta": -1,
+          "deltaRaw": "-1",
+          "effectiveAt": "2026-01-15T10:06:00Z",
+          "recordedAt": "2026-01-15T10:06:00Z",
+          "transferId": "",
+          "scope": "inside",
+          "issues": []
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          4
+        ],
+        "count": [
+          4
+        ],
+        "current": [
+          4
+        ]
+      }
+    },
+    {
+      "parts": [
+        "005",
+        "Mid"
+      ],
+      "item": "005",
+      "location": "Mid",
+      "baseState": "conflict",
+      "state": "aligned-untimed",
+      "baseline": 9,
+      "physicalCount": 8,
+      "current": 7,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": -2,
+      "replayed": 7,
+      "residual": 0,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 1,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "count-time",
+          "message": "Ledger arithmetic agrees, but the exact count time is missing, invalid, out of window, tied with a movement, or crossed by a delayed recording. Count-time variance is withheld."
+        }
+      ],
+      "events": [
+        {
+          "line": 8,
+          "eventId": "TIE",
+          "kind": "shipment",
+          "delta": -2,
+          "deltaRaw": "-2",
+          "effectiveAt": "2026-01-15T10:05:00Z",
+          "recordedAt": "2026-01-15T10:05:00Z",
+          "transferId": "",
+          "scope": "inside",
+          "issues": []
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          7
+        ],
+        "count": [
+          7
+        ],
+        "current": [
+          7
+        ]
+      }
+    },
+    {
+      "parts": [
+        "001",
+        "South"
+      ],
+      "item": "001",
+      "location": "South",
+      "baseState": "matched",
+      "state": "no-events",
+      "baseline": 12,
+      "physicalCount": 12,
+      "current": 12,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": 0,
+      "replayed": 12,
+      "residual": 0,
+      "preCountNet": null,
+      "postCountNet": null,
+      "expectedAtCount": null,
+      "timedVariance": null,
+      "eligibleEvents": 0,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "no-movements",
+          "message": "No eligible in-window movement rows were supplied. Equal ledger quantities do not establish absence of movement."
+        }
+      ],
+      "events": [],
+      "sourceLines": {
+        "baseline": [
+          3
+        ],
+        "count": [
+          3
+        ],
+        "current": [
+          3
+        ]
+      }
+    },
+    {
+      "parts": [
+        "007",
+        "East"
+      ],
+      "item": "007",
+      "location": "East",
+      "baseState": "conflict",
+      "state": "aligned",
+      "baseline": 2,
+      "physicalCount": 4,
+      "current": 4,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": 2,
+      "replayed": 4,
+      "residual": 0,
+      "preCountNet": 2,
+      "postCountNet": 0,
+      "expectedAtCount": 4,
+      "timedVariance": 0,
+      "eligibleEvents": 1,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "arithmetic-only",
+          "message": "Supplied deltas reproduce the ledger. This is arithmetic consistency, not verified movement completeness or authorization to adjust stock."
+        }
+      ],
+      "events": [
+        {
+          "line": 10,
+          "eventId": "T07B",
+          "kind": "transfer",
+          "delta": 2,
+          "deltaRaw": "2",
+          "effectiveAt": "2026-01-15T10:03:00Z",
+          "recordedAt": "2026-01-15T10:03:00Z",
+          "transferId": "PAIR-07",
+          "scope": "inside",
+          "issues": []
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          9
+        ],
+        "count": [
+          9
+        ],
+        "current": [
+          9
+        ]
+      }
+    },
+    {
+      "parts": [
+        "001",
+        "North"
+      ],
+      "item": "001",
+      "location": "North",
+      "baseState": "conflict",
+      "state": "aligned",
+      "baseline": 10,
+      "physicalCount": 8,
+      "current": 7,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": -3,
+      "replayed": 7,
+      "residual": 0,
+      "preCountNet": -2,
+      "postCountNet": -1,
+      "expectedAtCount": 8,
+      "timedVariance": 0,
+      "eligibleEvents": 2,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "arithmetic-only",
+          "message": "Supplied deltas reproduce the ledger. This is arithmetic consistency, not verified movement completeness or authorization to adjust stock."
+        }
+      ],
+      "events": [
+        {
+          "line": 2,
+          "eventId": "S01",
+          "kind": "shipment",
+          "delta": -2,
+          "deltaRaw": "-2",
+          "effectiveAt": "2026-01-15T10:02:00Z",
+          "recordedAt": "2026-01-15T10:02:00Z",
+          "transferId": "",
+          "scope": "inside",
+          "issues": []
+        },
+        {
+          "line": 3,
+          "eventId": "S02",
+          "kind": "shipment",
+          "delta": -1,
+          "deltaRaw": "-1",
+          "effectiveAt": "2026-01-15T10:08:00Z",
+          "recordedAt": "2026-01-15T10:08:00Z",
+          "transferId": "",
+          "scope": "inside",
+          "issues": []
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          2
+        ],
+        "count": [
+          2
+        ],
+        "current": [
+          2
+        ]
+      }
+    },
+    {
+      "parts": [
+        "007",
+        "North"
+      ],
+      "item": "007",
+      "location": "North",
+      "baseState": "conflict",
+      "state": "aligned",
+      "baseline": 8,
+      "physicalCount": 6,
+      "current": 6,
+      "countAt": "2026-01-15T10:05:00Z",
+      "net": -2,
+      "replayed": 6,
+      "residual": 0,
+      "preCountNet": -2,
+      "postCountNet": 0,
+      "expectedAtCount": 6,
+      "timedVariance": 0,
+      "eligibleEvents": 1,
+      "outsideEvents": 0,
+      "notes": [
+        {
+          "code": "arithmetic-only",
+          "message": "Supplied deltas reproduce the ledger. This is arithmetic consistency, not verified movement completeness or authorization to adjust stock."
+        }
+      ],
+      "events": [
+        {
+          "line": 9,
+          "eventId": "T07A",
+          "kind": "transfer",
+          "delta": -2,
+          "deltaRaw": "-2",
+          "effectiveAt": "2026-01-15T10:03:00Z",
+          "recordedAt": "2026-01-15T10:03:00Z",
+          "transferId": "PAIR-07",
+          "scope": "inside",
+          "issues": []
+        }
+      ],
+      "sourceLines": {
+        "baseline": [
+          8
+        ],
+        "count": [
+          8
+        ],
+        "current": [
+          8
+        ]
+      }
+    }
+  ]
+}

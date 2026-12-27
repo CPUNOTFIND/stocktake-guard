@@ -6,12 +6,12 @@
 <title>Stocktake Guard — reconcile before you adjust</title>
 <meta name="description" content="Offline three-snapshot stocktake reconciliation. Find missing counts, identity conflicts and changed inventory without uploading a CSV.">
 <link rel="stylesheet" href="styles.css"><link rel="icon" type="image/svg+xml" href="icon.svg">
-<script src="core.js" defer></script><script src="app.js" defer></script>
+<script src="core.js" defer></script><script src="movement.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><img src="icon.svg" alt=""><div><strong>Stocktake<span> Guard</span></strong><small>INVENTORY RECONCILIATION</small></div></div><div class="top-right"><span class="privacy"><i></i> Local only · no uploads</span><button id="theme" class="quiet" type="button">Dark mode</button></div></header>
 <main>
-<section class="hero"><div><div class="eyebrow"><span></span> THE TRIPLE-CHECK WORKBENCH</div><h1>Counted isn't always<br><em>safe to overwrite.</em></h1><p>Compare your ledger before a stocktake, the physical count, and a fresh ledger afterwards. See stale data, missing counts and identity collisions before reviewing any change.</p><button id="demo" class="primary" type="button">Load sample warehouse <span aria-hidden="true">↗</span></button></div><aside class="hero-visual" aria-label="A sample conflict: ten before, eight counted, seven now">
+<section class="hero"><div><div class="eyebrow"><span></span> THE TRIPLE-CHECK WORKBENCH</div><h1>Counted isn't always<br><em>safe to overwrite.</em></h1><p>Compare your ledger before a stocktake, the physical count, and a fresh ledger afterwards. See stale data, missing counts and identity collisions before reviewing any change.</p><div class="hero-links"><button id="demo" class="primary" type="button">Load sample warehouse <span aria-hidden="true">↗</span></button><a class="secondary jump" href="#review">Jump to results ↓</a><a class="secondary jump" href="#movement">Movement evidence ↓</a></div></div><aside class="hero-visual" aria-label="A sample conflict: ten before, eight counted, seven now">
 <div class="visual-label"><span>EXAMPLE</span><span class="pill red">Ledger changed</span></div><div class="example-row"><div><small>BEFORE</small><b>10</b></div><i>→</i><div><small>COUNTED</small><b>8</b></div><i>→</i><div><small>NOW</small><b>7</b></div></div><div class="conflict-note"><strong>−3 ledger movement</strong><p>Don't treat a count of 8 as a new stock balance. Verify which movements happened during counting.</p></div></aside></section>
 <section class="panel input-panel" aria-label="Input files">
 <div class="section-head"><div><span class="eyebrow">01 / INPUTS</span><h2>Bring three observations.</h2><p>All files must use the same product identities, location and unit of measurement.</p></div><label class="profile-label">Format <select id="profile"><option value="generic">Generic SKU + location</option><option value="shopify">Shopify · All states</option></select></label></div>
@@ -21,9 +21,9 @@
 <article class="file-card"><div class="step"><b>2</b><span>PHYSICAL COUNT</span></div><h3>Count sheet</h3><p>Record observed units. Blank is not zero.</p><label class="file-label" for="file-count">Choose CSV <span>↗</span></label><input id="file-count" type="file" accept=".csv,text/csv" class="hidden"><div id="name-count" class="filename">No file selected</div><label class="paste-label" for="text-count">Or paste CSV</label><textarea id="text-count" aria-label="Physical count CSV" placeholder="sku,location,counted&#10;001,Main,8" spellcheck="false" autocomplete="off"></textarea></article>
 <article class="file-card"><div class="step"><b>3</b><span>LEDGER AFTER</span></div><h3>Current snapshot</h3><p>Re-export after the count, before review.</p><label class="file-label" for="file-current">Choose CSV <span>↗</span></label><input id="file-current" type="file" accept=".csv,text/csv" class="hidden"><div id="name-current" class="filename">No file selected</div><label class="paste-label" for="text-current">Or paste CSV</label><textarea id="text-current" aria-label="Current CSV" placeholder="sku,location,on_hand&#10;001,Main,7" spellcheck="false" autocomplete="off"></textarea></article>
 </div>
-<div class="input-actions"><div><button id="analyze" class="primary" type="button">Run triple check</button><button id="template" class="secondary" type="button">Download count template</button></div><button id="clear" class="quiet" type="button">Clear all inputs</button></div><p class="minor">No writes to a shop or database. Counts use whole units; negative ledger quantities are allowed. A count template is bound to the baseline quantity, not to an authenticated session or timestamp.</p><div id="input-message" class="message" role="status" aria-live="polite"></div>
+<div class="input-actions"><div><button id="analyze" class="primary" type="button">Run triple check</button><button id="template" class="secondary" type="button">Download count template</button><button id="template-timed" class="secondary" type="button">Timed count template</button></div><button id="clear" class="quiet" type="button">Clear all inputs</button></div><p class="minor">No writes to a shop or database. Counts use whole units; negative ledger quantities are allowed. A count template is bound to the baseline quantity, not to an authenticated session or timestamp.</p><div id="input-message" class="message" role="status" aria-live="polite"></div>
 </section>
-<section class="panel result-panel" aria-label="Review results">
+<section class="panel result-panel" id="review" tabindex="-1" aria-label="Review results">
 <div class="section-head"><div><span class="eyebrow">02 / REVIEW</span><h2>Separate variance from movement.</h2><p>Each row is one exact item/location key, not one product across all warehouses.</p></div><span id="run-label" class="pill neutral">Awaiting inputs</span></div>
 <div id="result-body" hidden>
 <div id="coverage" class="coverage"></div>
@@ -38,7 +38,29 @@
 </div>
 <div id="empty" class="empty">Load the synthetic sample or provide all three snapshots to see an evidence register.</div>
 </section>
-<footer><span>Stocktake Guard · MIT · open-source</span><span>Neither a warehouse system nor a substitute for a controlled stocktake.</span></footer>
+<section class="panel movement-panel" id="movement" tabindex="-1" aria-label="Movement evidence">
+<div class="section-head"><div><span class="eyebrow">03 / OPTIONAL MOVEMENT EVIDENCE · V0.2</span><h2>Explain the drift, not just the difference.</h2><p>Compare a scoped, signed on-hand movement log with the original three observations. No import, stock write or correction recommendation.</p></div><span class="pill neutral" id="movement-state">Not replayed</span></div>
+<div class="movement-hero"><div><strong>What can this evidence explain?</strong><p>Effective time + recorded time + exact location. Uncertain identity, duplicate event IDs, incomplete transfer pairs, and boundary timing are held rather than guessed.</p></div><button class="secondary" id="movement-demo" type="button">Load movement lab sample ↗</button></div>
+<div class="movement-inputs">
+<div><label for="movement-before">Baseline snapshot time</label><input id="movement-before" type="text" autocomplete="off" placeholder="2026-01-15T10:00:00Z"><small>ISO timestamp with known UTC offset.</small></div>
+<div><label for="movement-current">Current snapshot time</label><input id="movement-current" type="text" autocomplete="off" placeholder="2026-01-15T10:10:00Z"><small>Use the actual export observation time.</small></div>
+</div>
+<p class="format-note" id="movement-format">Movement CSV needs event_id, exact item/location identity, effective_at, recorded_at, kind, delta, and optional transfer_id. Physical count file can include count_at per row.</p>
+<div class="movement-log"><label class="file-label" for="movement-file">Choose movement CSV <span>↗</span></label><input id="movement-file" type="file" accept=".csv,text/csv" class="hidden"><div id="movement-filename" class="filename">No movement file selected</div><label for="movement-text" class="paste-label">Or paste movement CSV</label><textarea id="movement-text" aria-label="Movement CSV" spellcheck="false" autocomplete="off" placeholder="event_id,sku,location,effective_at,recorded_at,kind,delta,transfer_id"></textarea></div>
+<div class="input-actions"><div><button id="movement-run" class="primary" type="button">Replay evidence</button><button id="movement-clear" class="secondary" type="button">Clear movement input</button></div><a href="#review" class="quiet jump">Review original observations ↑</a></div>
+<div id="movement-message" class="message" role="status" aria-live="polite"></div>
+<div id="movement-results" hidden>
+<div class="coverage movement-coverage" id="movement-coverage"></div>
+<div class="stats movement-stats" id="movement-stats"></div>
+<div class="table-head"><div><h3>Movement evidence register</h3><p class="minor">Select a key to see its signed events, source lines and timed evidence. Original review findings are unchanged.</p></div><div class="filters"><label>Replay finding <select id="movement-filter"><option value="all">All findings</option></select></label><label>Find item <input id="movement-search" autocomplete="off" placeholder="Exact item or location"></label></div></div>
+<div class="table-scroll"><table class="movement-table"><thead><tr><th>Item / location</th><th>Before → current</th><th>Logged net</th><th>Replay end</th><th>Residual</th><th>Count-time variance</th><th>Evidence finding</th></tr></thead><tbody id="movement-rows"></tbody></table></div>
+<div class="table-footer"><span id="movement-page-info"></span><div><button id="movement-prev" class="secondary" type="button">Previous</button><button id="movement-next" class="secondary" type="button">Next</button></div></div>
+<div id="movement-details" class="details movement-details" hidden></div>
+<div id="movement-issues" class="issues" hidden></div>
+<div class="exports"><button id="movement-export" class="primary" type="button">Download exact movement evidence JSON</button><p class="minor">Arithmetic agreement does not prove complete movement logs, correct counting, or safe adjustment. JSON is for review, never a store import.</p></div>
+</div>
+</section>
+<footer><span>Stocktake Guard · v0.2.0 · MIT · open-source</span><span>Neither a warehouse system nor a substitute for a controlled stocktake.</span></footer>
 </main>
 </body>
 </html>

@@ -97,6 +97,7 @@
   const hintIndexes=tokenIndex>=0?Object.fromEntries(['item_hint','location_hint','baseline_hint'].map(h=>[h,index(csv.names,[h],false)])):null;
   const skuIndex=p===shopify?index(csv.names,['sku'],false):-1,
     latestNew=p===shopify&&role!=='count'?index(csv.names,['on hand (new)'],false):-1;
+  const countAtIndex=role==='count'?index(csv.names,['count_at'],false):-1;
   const byKey=new Map(),unkeyed=[],warnings=[];
   for(const row of csv.rows){
    let parts,token=null;
@@ -109,7 +110,7 @@
    const expectedHints=token?{item_hint:'text:'+itemLabel(profile,parts),location_hint:'text:'+parts.at(-1),baseline_hint:token.baseline==='not-stocked'?'Not stocked':String(token.baseline)}:null;
    const hintsMismatch=token?Object.keys(hintIndexes).filter(h=>hintIndexes[h]>=0&&row.cells[hintIndexes[h]]!==expectedHints[h]):[];
    const value={line:row.line,parts,qty,templateBaseline:token?.baseline??null,templateHintsMismatch:hintsMismatch,
-    sku:skuIndex>=0?row.cells[skuIndex]:null,
+    sku:skuIndex>=0?row.cells[skuIndex]:null,countAtRaw:countAtIndex>=0?row.cells[countAtIndex]:null,
     pending:latestNew>=0&&row.cells[latestNew].trim()!==''};
    if(!byKey.has(key))byKey.set(key,[]);
    byKey.get(key).push(value);
@@ -193,21 +194,21 @@
     lines.push(csvLine(['Unkeyed source row','','','','','','','',...SOURCES.map(s=>s===role?item.line:''),item.reason,...meta]));
   return lines.join('\r\n')+'\r\n';
  }
- function templateCSV(baseline,profile){
+ function templateCSV(baseline,profile,{timed=false}={}){
   const table=load(baseline,profile,'baseline');
   if(table.unkeyed.length||table.warnings.length||[...table.byKey.values()].some(xs=>xs.length!==1||!['number','not-stocked'].includes(xs[0].qty.kind)||xs[0].parts.some(v=>v!==v.trim())))throw new InputError('Fix duplicate, invalid, edited or unidentified baseline rows before generating a count template.');
   const normalized=new Set();
   for(const xs of table.byKey.values()){const k=fold(xs[0].parts);if(normalized.has(k))throw new InputError('Review lookalike baseline identities before generating a count template.');normalized.add(k)}
   if(!table.byKey.size)throw new InputError('Baseline has no countable identities.');
-  const lines=[csvLine(['count_key','item_hint','location_hint','baseline_hint','counted'])];
+  const lines=[csvLine(['count_key','item_hint','location_hint','baseline_hint',...(timed?['count_at']:[]),'counted'])];
   for(const xs of table.byKey.values()){
    const r=xs[0], parts=r.parts, label=itemLabel(profile,parts),token=tokenFor(profile,parts,r.qty);
    if(token.length>LIMIT.cell)throw new InputError('A count key is too long for the supported CSV format. Use raw identity columns or smaller supported identifiers.');
-   lines.push(csvLine([token,label,parts.at(-1),r.qty.kind==='number'?r.qty.value:'Not stocked',''],new Set([1,2])));
+   lines.push(csvLine([token,label,parts.at(-1),r.qty.kind==='number'?r.qty.value:'Not stocked',...(timed?['']:[]),''],new Set([1,2])));
   }
   const output=lines.join('\r\n')+'\r\n';
   if(output.length>LIMIT.chars||new TextEncoder().encode(output).length>LIMIT.bytes)throw new InputError('Generated count template exceeds the input limit. Split the baseline into smaller location batches.');
   return output;
  }
- return {LIMIT,SOURCES,STATES,ORDER,PROFILE,InputError,parseCSV,load,compile,reviewCSV,templateCSV,csvCell,tokenFor};
+ return {LIMIT,SOURCES,STATES,ORDER,PROFILE,InputError,parseCSV,load,compile,reviewCSV,templateCSV,csvCell,tokenFor,identityColumns:(names,profile)=>{const p=PROFILE[profile];if(!p)throw new InputError('Unsupported profile.');return p.groups.map(g=>index(names,g))},validateIdentity:(parts,profile)=>!!PROFILE[profile]&&validateKey(parts,PROFILE[profile])};
 });

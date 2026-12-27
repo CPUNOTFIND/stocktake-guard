@@ -11,3 +11,6 @@ The three-way status precedence is identity, invalid, missing ledger, changed le
 Exact report schemaVersion 1: profile, scope notice, per-key rows with both numeric descriptive differences where supported, source record line references and raw chosen quantity literals, flags, status counts, location summary, source-level issues and identity-coverage boolean. Only required evidence fields are retained; unselected source columns are excluded. Review-only CSV uses explicit text prefixes for display keys, preserves source issue rows and marks incomplete identity coverage on each row.
 
 A count template's K1 key encodes JSON tuple (profile, exact key parts, baseline quantity/state) using percent encoding. It does not encrypt, sign or attest anything. Count parser does not mix K1 keys and raw identity columns. Optional present item/location/baseline hint columns must exactly agree with the decoded token; mismatch is an identity review without numeric differences. Template output stays within reimport size and cell bounds. Preserve the token and only edit counted. Matching baseline amounts do not prove the same count session.
+
+
+The v0.2 optional movement evidence module retains the original comparison schema. See [Movement evidence contract](MOVEMENT_EVIDENCE.md).
