@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Stocktake Guard — reconcile before you adjust</title>
+<meta name="description" content="Offline three-snapshot stocktake reconciliation. Find missing counts, identity conflicts and changed inventory without uploading a CSV.">
+<link rel="stylesheet" href="styles.css"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<script src="core.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="brand"><img src="icon.svg" alt=""><div><strong>Stocktake<span> Guard</span></strong><small>INVENTORY RECONCILIATION</small></div></div><div class="top-right"><span class="privacy"><i></i> Local only · no uploads</span><button id="theme" class="quiet" type="button">Dark mode</button></div></header>
+<aside class="hosted-demo-notice" aria-label="Hosted demonstration"><div><b>Interactive project demo</b><span>Educational demo with fictional inventory only. Explore the three sample snapshots and review evidence. For actual stocktake files, download the offline version; this page does not connect to any store.</span></div><nav aria-label="Demo links"><a href="#demo-results">Jump to results</a><a href="https://github.com/CPUNOTFIND/stocktake-guard/releases/tag/v0.1.0">Download offline</a><a href="https://github.com/CPUNOTFIND/stocktake-guard">Source / MIT</a></nav></aside>
+<main>
+<section class="hero"><div><div class="eyebrow"><span></span> THE TRIPLE-CHECK WORKBENCH</div><h1>Counted isn't always<br><em>safe to overwrite.</em></h1><p>Compare your ledger before a stocktake, the physical count, and a fresh ledger afterwards. See stale data, missing counts and identity collisions before reviewing any change.</p><button id="demo" class="primary" type="button">Load sample warehouse <span aria-hidden="true">↗</span></button></div><aside class="hero-visual" aria-label="A sample conflict: ten before, eight counted, seven now">
+<div class="visual-label"><span>EXAMPLE</span><span class="pill red">Ledger changed</span></div><div class="example-row"><div><small>BEFORE</small><b>10</b></div><i>→</i><div><small>COUNTED</small><b>8</b></div><i>→</i><div><small>NOW</small><b>7</b></div></div><div class="conflict-note"><strong>−3 ledger movement</strong><p>Don't treat a count of 8 as a new stock balance. Verify which movements happened during counting.</p></div></aside></section>
+<section class="panel input-panel" aria-label="Input files">
+<div class="section-head"><div><span class="eyebrow">01 / INPUTS</span><h2>Bring three observations.</h2><p>All files must use the same product identities, location and unit of measurement.</p></div><label class="profile-label">Format <select id="profile"><option value="generic">Generic SKU + location</option><option value="shopify">Shopify · All states</option></select></label></div>
+<div id="format-help" class="format-note"></div>
+<div class="file-grid">
+<article class="file-card"><div class="step"><b>1</b><span>LEDGER BEFORE</span></div><h3>Baseline snapshot</h3><p>Export before starting the physical count.</p><label class="file-label" for="file-baseline">Sample only <span>↗</span></label><input id="file-baseline" type="file" disabled accept=".csv,text/csv" class="hidden"><div id="name-baseline" class="filename">No file selected</div><label class="paste-label" for="text-baseline">Fictional sample (read-only)</label><textarea readonly id="text-baseline" aria-label="Baseline CSV" placeholder="sku,location,on_hand&#10;001,Main,10" spellcheck="false" autocomplete="off"></textarea></article>
+<article class="file-card"><div class="step"><b>2</b><span>PHYSICAL COUNT</span></div><h3>Count sheet</h3><p>Record observed units. Blank is not zero.</p><label class="file-label" for="file-count">Sample only <span>↗</span></label><input id="file-count" type="file" disabled accept=".csv,text/csv" class="hidden"><div id="name-count" class="filename">No file selected</div><label class="paste-label" for="text-count">Fictional sample (read-only)</label><textarea readonly id="text-count" aria-label="Physical count CSV" placeholder="sku,location,counted&#10;001,Main,8" spellcheck="false" autocomplete="off"></textarea></article>
+<article class="file-card"><div class="step"><b>3</b><span>LEDGER AFTER</span></div><h3>Current snapshot</h3><p>Re-export after the count, before review.</p><label class="file-label" for="file-current">Sample only <span>↗</span></label><input id="file-current" type="file" disabled accept=".csv,text/csv" class="hidden"><div id="name-current" class="filename">No file selected</div><label class="paste-label" for="text-current">Fictional sample (read-only)</label><textarea readonly id="text-current" aria-label="Current CSV" placeholder="sku,location,on_hand&#10;001,Main,7" spellcheck="false" autocomplete="off"></textarea></article>
+</div>
+<div class="input-actions"><div><button id="analyze" class="primary" type="button">Run triple check</button><button id="template" class="secondary" type="button">Download count template</button></div><button id="clear" class="quiet" type="button">Clear all inputs</button></div><p class="minor">No writes to a shop or database. Counts use whole units; negative ledger quantities are allowed. A count template is bound to the baseline quantity, not to an authenticated session or timestamp.</p><div id="input-message" class="message" role="status" aria-live="polite"></div>
+</section>
+<section id="demo-results" class="panel result-panel" aria-label="Review results">
+<div class="section-head"><div><span class="eyebrow">02 / REVIEW</span><h2>Separate variance from movement.</h2><p>Each row is one exact item/location key, not one product across all warehouses.</p></div><span id="run-label" class="pill neutral">Awaiting inputs</span></div>
+<div id="result-body" hidden>
+<div id="coverage" class="coverage"></div>
+<div class="stats" id="stats"></div>
+<div class="location-section"><h3>Review by location</h3><p class="minor">Counts of item/location rows, not financial or physical unit totals.</p><div id="locations"></div></div>
+<div class="table-head"><div><h3>Evidence register</h3><p class="minor">Select a row to inspect source line numbers and quantity literals.</p></div><div class="filters"><label>Status <select id="state-filter"><option value="attention">Needs review</option><option value="all">All statuses</option></select></label><label>Location <select id="location-filter"><option value="">All locations</option></select></label><label>Find item <input id="search" placeholder="SKU or variant" autocomplete="off"></label></div></div>
+<div class="table-scroll"><table><thead><tr><th>Item / location</th><th>Before</th><th>Counted</th><th>Now</th><th>Ledger drift</th><th>Count vs before</th><th>Finding</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="table-footer"><span id="page-info"></span><div><button id="prev" class="secondary" type="button">Previous</button><button id="next" class="secondary" type="button">Next</button></div></div>
+<div id="details" class="details" hidden></div>
+<div id="issues" class="issues" hidden></div>
+<div class="exports"><div><button id="export-json" class="primary" type="button">Download exact JSON report</button><button id="export-csv" class="secondary" type="button">Download review CSV</button></div><p class="minor">Exports contain your inventory identifiers. Review-only, not accepted store-import files. No suggested or automatic stock adjustment is generated.</p></div>
+</div>
+<div id="empty" class="empty">Load the synthetic sample or provide all three snapshots to see an evidence register.</div>
+</section>
+<footer><span>Stocktake Guard · MIT · open-source</span><span>Neither a warehouse system nor a substitute for a controlled stocktake.</span></footer>
+</main>
+</body>
+</html>
