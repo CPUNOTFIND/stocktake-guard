@@ -1,0 +1,106 @@
+'use strict';
+const {test,before,after}=require('node:test');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const G=require('../core.js');
+const root=path.resolve(__dirname,'..'),entry=pathToFileURL(path.join(root,'index.html')).href;
+let browser;
+before(async()=>{browser=await chromium.launch({headless:true,...(process.env.STOCKTAKE_CHROMIUM?{executablePath:process.env.STOCKTAKE_CHROMIUM}:{}),args:['--disable-dev-shm-usage']})});
+after(async()=>{await browser?.close()});
+async function withPage(fn,viewport={width:1440,height:1050}){
+ const ctx=await browser.newContext({viewport,acceptDownloads:true,reducedMotion:'reduce'});
+ const allowed=new Set(['index.html','app.js','core.js','styles.css','icon.svg'].map(n=>pathToFileURL(path.join(root,n)).href)),unexpected=[],errors=[];
+ await ctx.route('**/*',route=>{const u=route.request().url();if(allowed.has(u)||u.startsWith('blob:')||u.startsWith('data:'))return route.continue();unexpected.push(u);return route.abort()});
+ const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
+ try{await page.goto(entry);await page.locator('#result-body').waitFor({state:'visible'});await fn(page);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])}finally{await ctx.close()}
+}
+async function inputs(page,b,c,n){
+ await page.locator('#text-baseline').fill(b);await page.locator('#text-count').fill(c);await page.locator('#text-current').fill(n);
+ await page.getByRole('button',{name:'Run triple check'}).click();
+ await page.locator('#result-body').waitFor({state:'visible'});
+}
+test('actual offline app displays three distinct observed quantities and no automatic adjustment',()=>withPage(async page=>{
+ const tr=page.locator('#rows tr').filter({has:page.getByRole('button',{name:'Inspect 001 at North',exact:true})});
+ assert.equal(await tr.count(),1);assert.deepEqual(await tr.locator('td').allTextContents().then(a=>a.slice(1,6)),['10','8','7','-3','-2']);
+ assert.match(await tr.innerText(),/Ledger changed/);
+ await tr.getByRole('button').click();assert.match(await page.locator('#details').innerText(),/Trace|Investigate movements/i);
+ assert.match(await page.locator('#details').innerText(),/baseline: line 2 = "10"/);
+ assert.match(await page.locator('#details').innerText(),/variance is count − baseline, not a suggested adjustment/i);
+ await page.locator('#state-filter').selectOption('matched');assert.ok(await page.locator('#rows tr').count()>1);assert.doesNotMatch(await page.locator('#rows').innerText(),/Ledger changed/);
+}));
+test('actual count import and JSON output: exact SKU/location and blank/zero; unsafe filename/content are text only',()=>withPage(async page=>{
+ const b='sku,location,on_hand\n0001,A,2\n0001,B,0\n"=cmd",A,3\n"<img src=https://probe.invalid/x>",A,4\n';
+ const c='sku,location,counted\n0001,A,\n0001,B,0\n"=cmd",A,2\n"<img src=https://probe.invalid/x>",A,4\n';
+ for(const [id,txt] of [['baseline',b],['count',c],['current',b]]){
+  await page.locator('#file-'+id).setInputFiles({name:'<img src=x>.csv',mimeType:'text/csv',buffer:Buffer.from(txt)});
+  await page.waitForFunction(id=>document.getElementById('text-'+id).value.length>0&&document.getElementById('name-'+id).textContent.includes('KiB'),id);
+ }
+ await page.locator('#analyze').click();await page.locator('#result-body').waitFor();
+ await page.locator('#state-filter').selectOption('all');
+ assert.equal(await page.locator('#rows img').count(),0);
+ assert.match(await page.locator('#rows').innerText(),/<img src=https:\/\/probe.invalid\/x>/);
+ const jsonPromise=page.waitForEvent('download');await page.locator('#export-json').click();const r=JSON.parse(await fs.readFile(await (await jsonPromise).path(),'utf8'));
+ assert.equal(r.rows.find(x=>x.parts[0]==='0001'&&x.location==='A').state,'uncounted');
+ assert.equal(r.rows.find(x=>x.parts[0]==='0001'&&x.location==='B').state,'matched');
+ const csvPromise=page.waitForEvent('download');await page.locator('#export-csv').click();const csv=G.parseCSV(await fs.readFile(await (await csvPromise).path(),'utf8'));
+ assert.ok(csv.rows.some(x=>x.cells[1]==='text:=cmd'));assert.ok(csv.rows.some(x=>x.cells[1]==='text:0001'));
+}));
+test('actual generated count key template, edit only counted, then stale snapshot rejects the template',()=>withPage(async page=>{
+ const b='sku,location,on_hand\n00001,A,10\n00001,B,5\n';
+ await page.locator('#text-baseline').fill(b);
+ const promise=page.waitForEvent('download');await page.locator('#template').click();const raw=await fs.readFile(await (await promise).path(),'utf8');
+ const p=G.parseCSV(raw);assert.equal(p.rows[0].cells[1],'text:00001');assert.ok(p.rows[0].cells[0].startsWith('K1:'));
+ const c=[p.header,...p.rows.map((r,i)=>[...r.cells.slice(0,-1),i?'5':'8'])].map(cs=>cs.map(v=>G.csvCell(v)).join(',')).join('\n');
+ await inputs(page,b,c,b);assert.match(await page.locator('#rows').innerText(),/Count discrepancy/);
+ await inputs(page,b.replace('A,10','A,11'),c,b);assert.match(await page.locator('#rows').innerText(),/Identity review/);
+ await page.getByRole('button',{name:'Inspect 00001 at A'}).click();assert.match(await page.locator('#details').innerText(),/different baseline quantity/);
+}));
+test('Shopify mode requires full identity and separates repeated SKU across variants; available-only fails',()=>withPage(async page=>{
+ await page.locator('#profile').selectOption('shopify');
+ page.once('dialog',d=>d.accept());await page.locator('#demo').click();
+ await page.locator('#result-body').waitFor();
+ assert.match(await page.locator('#rows').innerText(),/cloud-mug \/ Blue/);
+ assert.match(await page.locator('#rows').innerText(),/Not stocked/);
+ // Leave demo mode, then supply all three explicit local-role inputs.
+ await page.locator('#text-baseline').fill('Handle,Option 1 Value,Option 2 Value,Option 3 Value,Location,On hand (current)\nmug,Blue,,,North,2\n');
+ await page.locator('#text-count').fill('Handle,Option 1 Value,Option 2 Value,Option 3 Value,Location,counted\nmug,Blue,,,North,2\n');
+ await page.locator('#text-current').fill('Handle,Location,North\nmug,North,2');
+ await page.locator('#analyze').click();assert.equal(await page.locator('#result-body').isHidden(),true);assert.match(await page.locator('#input-message').innerText(),/Required column missing/);
+}));
+test('invalid UTF-8 replacement never leaves stale data or stale result, and clear action clears inputs',()=>withPage(async page=>{
+ await page.locator('#file-baseline').setInputFiles({name:'broken.csv',mimeType:'text/csv',buffer:Buffer.from([0xff,0xfe,0x13])});
+ await page.waitForFunction(()=>document.getElementById('input-message').textContent.includes('valid UTF-8'));
+ assert.equal(await page.locator('#text-baseline').inputValue(),'');assert.equal(await page.locator('#result-body').isHidden(),true);
+ page.once('dialog',d=>d.accept());await page.locator('#clear').click();
+ for(const s of ['baseline','count','current'])assert.equal(await page.locator('#text-'+s).inputValue(),'');
+}));
+test('portrait dark mode stays viewport-width, table scrolls internally, controls keyboard reachable',()=>withPage(async page=>{
+ await page.locator('#theme').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.ok(await page.locator('.table-scroll').evaluate(e=>e.scrollWidth>=e.clientWidth));
+ await page.locator('#state-filter').focus();assert.equal(await page.locator('#state-filter').evaluate(e=>e===document.activeElement),true);
+},{width:390,height:844}));
+
+test('replacing one sample role clears other fictional observations instead of silently mixing them',()=>withPage(async page=>{
+ const b='sku,location,on_hand\n001,North,10\n';
+ await page.locator('#text-baseline').fill(b);
+ assert.equal(await page.locator('#text-count').inputValue(),'');
+ assert.equal(await page.locator('#text-current').inputValue(),'');
+ await page.locator('#analyze').click();
+ assert.equal(await page.locator('#result-body').isHidden(),true);
+ assert.match(await page.locator('#input-message').innerText(),/no header/i);
+}));
+
+test('editing template hints without matching token is blocked in actual browser',()=>withPage(async page=>{
+ const b='sku,location,on_hand\nA,North,10\nB,South,7\n',p=G.parseCSV(G.templateCSV(b,'generic'));
+ const bad=[p.header,[p.rows[0].cells[0],'text:B','text:South','7','0'],p.rows[1].cells].map(r=>r.map(v=>G.csvCell(v)).join(',')).join('\n');
+ await inputs(page,b,bad,b);
+ await page.getByRole('button',{name:'Inspect A at North'}).click();
+ assert.match(await page.locator('#details').innerText(),/does not agree with count_key/);
+ const tr=page.locator('#rows tr').filter({has:page.getByRole('button',{name:'Inspect A at North'})});
+ assert.match(await tr.innerText(),/Identity review/);
+ assert.deepEqual(await tr.locator('td').allTextContents().then(x=>x.slice(4,6)),['—','—']);
+}));

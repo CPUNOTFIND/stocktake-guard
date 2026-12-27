@@ -1,0 +1,7 @@
+"count_key","item_hint","location_hint","baseline_hint","counted"
+"K1:%5B%22generic%22%2C%5B%220001%22%2C%22North%22%5D%2C10%5D","text:0001","text:North","10",""
+"K1:%5B%22generic%22%2C%5B%220001%22%2C%22South%22%5D%2C5%5D","text:0001","text:South","5",""
+"K1:%5B%22generic%22%2C%5B%220002%22%2C%22North%22%5D%2C7%5D","text:0002","text:North","7",""
+"K1:%5B%22generic%22%2C%5B%220003%22%2C%22North%22%5D%2C0%5D","text:0003","text:North","0",""
+"K1:%5B%22generic%22%2C%5B%220004%22%2C%22South%22%5D%2C4%5D","text:0004","text:South","4",""
+"K1:%5B%22generic%22%2C%5B%220005%22%2C%22South%22%5D%2C3%5D","text:0005","text:South","3",""

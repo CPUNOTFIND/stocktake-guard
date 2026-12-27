@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "profile": "generic",
+  "scope": "Read-only comparison, not an inventory adjustment or import file.",
+  "rows": [
+    {
+      "parts": [
+        "0005",
+        "South"
+      ],
+      "location": "South",
+      "item": "0005",
+      "state": "identity",
+      "flags": [
+        {
+          "code": "duplicate-count",
+          "message": "Multiple count rows (never summed)."
+        }
+      ],
+      "baseline": {
+        "kind": "number",
+        "value": 3,
+        "raw": "3"
+      },
+      "count": null,
+      "current": {
+        "kind": "number",
+        "value": 3,
+        "raw": "3"
+      },
+      "drift": null,
+      "variance": null,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 7,
+            "quantity": "3",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 7,
+            "quantity": "2",
+            "sku": null
+          },
+          {
+            "line": 8,
+            "quantity": "2",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 7,
+            "quantity": "3",
+            "sku": null
+          }
+        ]
+      }
+    },
+    {
+      "parts": [
+        "0001",
+        "North"
+      ],
+      "location": "North",
+      "item": "0001",
+      "state": "conflict",
+      "flags": [
+        {
+          "code": "ledger-changed",
+          "message": "Ledger changed between snapshots. Recount or trace movements; do not use a stale count."
+        }
+      ],
+      "baseline": {
+        "kind": "number",
+        "value": 10,
+        "raw": "10"
+      },
+      "count": {
+        "kind": "number",
+        "value": 8,
+        "raw": "8"
+      },
+      "current": {
+        "kind": "number",
+        "value": 7,
+        "raw": "7"
+      },
+      "drift": -3,
+      "variance": -2,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 2,
+            "quantity": "10",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 2,
+            "quantity": "8",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 2,
+            "quantity": "7",
+            "sku": null
+          }
+        ]
+      }
+    },
+    {
+      "parts": [
+        "0004",
+        "South"
+      ],
+      "location": "South",
+      "item": "0004",
+      "state": "uncounted",
+      "flags": [
+        {
+          "code": "not-counted",
+          "message": "Missing/blank count is not an explicit zero."
+        }
+      ],
+      "baseline": {
+        "kind": "number",
+        "value": 4,
+        "raw": "4"
+      },
+      "count": {
+        "kind": "blank",
+        "raw": ""
+      },
+      "current": {
+        "kind": "number",
+        "value": 4,
+        "raw": "4"
+      },
+      "drift": 0,
+      "variance": null,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 6,
+            "quantity": "4",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 6,
+            "quantity": "",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 6,
+            "quantity": "4",
+            "sku": null
+          }
+        ]
+      }
+    },
+    {
+      "parts": [
+        "0002",
+        "North"
+      ],
+      "location": "North",
+      "item": "0002",
+      "state": "variance",
+      "flags": [],
+      "baseline": {
+        "kind": "number",
+        "value": 7,
+        "raw": "7"
+      },
+      "count": {
+        "kind": "number",
+        "value": 0,
+        "raw": "0"
+      },
+      "current": {
+        "kind": "number",
+        "value": 7,
+        "raw": "7"
+      },
+      "drift": 0,
+      "variance": -7,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 4,
+            "quantity": "7",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 4,
+            "quantity": "0",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 4,
+            "quantity": "7",
+            "sku": null
+          }
+        ]
+      }
+    },
+    {
+      "parts": [
+        "0003",
+        "North"
+      ],
+      "location": "North",
+      "item": "0003",
+      "state": "matched",
+      "flags": [],
+      "baseline": {
+        "kind": "number",
+        "value": 0,
+        "raw": "0"
+      },
+      "count": {
+        "kind": "number",
+        "value": 0,
+        "raw": "0"
+      },
+      "current": {
+        "kind": "number",
+        "value": 0,
+        "raw": "0"
+      },
+      "drift": 0,
+      "variance": 0,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 5,
+            "quantity": "0",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 5,
+            "quantity": "0",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 5,
+            "quantity": "0",
+            "sku": null
+          }
+        ]
+      }
+    },
+    {
+      "parts": [
+        "0001",
+        "South"
+      ],
+      "location": "South",
+      "item": "0001",
+      "state": "matched",
+      "flags": [],
+      "baseline": {
+        "kind": "number",
+        "value": 5,
+        "raw": "5"
+      },
+      "count": {
+        "kind": "number",
+        "value": 5,
+        "raw": "5"
+      },
+      "current": {
+        "kind": "number",
+        "value": 5,
+        "raw": "5"
+      },
+      "drift": 0,
+      "variance": 0,
+      "sourceRows": {
+        "baseline": [
+          {
+            "line": 3,
+            "quantity": "5",
+            "sku": null
+          }
+        ],
+        "count": [
+          {
+            "line": 3,
+            "quantity": "5",
+            "sku": null
+          }
+        ],
+        "current": [
+          {
+            "line": 3,
+            "quantity": "5",
+            "sku": null
+          }
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "conflict": 1,
+    "identity": 1,
+    "invalid": 0,
+    "unstocked": 0,
+    "missing": 0,
+    "uncounted": 1,
+    "variance": 1,
+    "matched": 2
+  },
+  "locationSummary": [
+    {
+      "location": "North",
+      "counts": {
+        "conflict": 1,
+        "identity": 0,
+        "invalid": 0,
+        "unstocked": 0,
+        "missing": 0,
+        "uncounted": 0,
+        "variance": 1,
+        "matched": 1
+      }
+    },
+    {
+      "location": "South",
+      "counts": {
+        "conflict": 0,
+        "identity": 1,
+        "invalid": 0,
+        "unstocked": 0,
+        "missing": 0,
+        "uncounted": 1,
+        "variance": 0,
+        "matched": 1
+      }
+    }
+  ],
+  "issues": {
+    "baseline": {
+      "unkeyed": [],
+      "warnings": [],
+      "rows": 6
+    },
+    "count": {
+      "unkeyed": [],
+      "warnings": [],
+      "rows": 7
+    },
+    "current": {
+      "unkeyed": [],
+      "warnings": [],
+      "rows": 6
+    }
+  },
+  "unkeyedTotal": 0,
+  "complete": true,
+  "sourceCounts": {
+    "baseline": 6,
+    "count": 7,
+    "current": 6
+  }
+}
