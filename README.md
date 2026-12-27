@@ -1,5 +1,9 @@
 # Stocktake Guard
 
+[**Try the live demo →**](https://cpunotfind.github.io/stocktake-guard/) · [Download offline release](https://github.com/CPUNOTFIND/stocktake-guard/releases/tag/v0.1.0)
+
+Try the fictional warehouse: jump to results, select item 001 at North, and inspect the 10 → 8 → 7 ledger conflict. Use the offline download for real files.
+
 **Your physical count and your current inventory balance are not always the same observation.**
 
 Stocktake Guard is a small offline inventory review workbench. Give it three CSVs: the ledger you exported before the count, the actual physical count, and a fresh ledger after counting. It finds changed ledger quantities, exact identity conflicts, missing counts, explicit zero counts and discrepancies **before you review any stock adjustment**.
